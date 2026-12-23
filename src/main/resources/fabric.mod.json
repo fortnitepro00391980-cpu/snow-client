@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "snowclient",
+  "version": "1.0.0",
+  "name": "Snow Client",
+  "description": "Visual, HUD and utility menu. Press V in game.",
+  "environment": "client",
+  "icon": "assets/snowclient/icon.png",
+  "mixins": ["snowclient.mixins.json"],
+  "entrypoints": { "client": ["snow.client.SnowClient"] },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.11",
+    "fabric-api": "*",
+    "java": ">=21"
+  }
+}
