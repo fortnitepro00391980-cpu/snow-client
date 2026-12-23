@@ -43,8 +43,20 @@ public class MenuScreen extends Screen {
 
     private final List<Button> buttons = new ArrayList<>();
 
+    private final Screen parent;
+
     public MenuScreen() {
+        this(null);
+    }
+
+    public MenuScreen(Screen parent) {
         super(Component.literal("Snow Client"));
+        this.parent = parent;
+    }
+
+    @Override
+    public void onClose() {
+        minecraft.setScreen(parent);
     }
 
     @Override
@@ -54,6 +66,7 @@ public class MenuScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float delta) {
+        if (minecraft.level == null) Background.draw(g);
         g.fill(0, 0, width, height, 0x66000000);
     }
 
@@ -113,7 +126,11 @@ public class MenuScreen extends Screen {
                 setting(g, "Stretch", "stretch", Theme.STRETCH_NAMES, cx, cy, cw);
                 write(g, "Hold C to zoom", cx, cy + 27, 0xFF8FA9BD);
             } else if (tab == 1) {
-                button(g, "Move armor status", cx, cy, cw, 20, false, () -> minecraft.setScreen(new HudEditScreen()));
+                if (minecraft.player != null) {
+                    button(g, "Move armor status", cx, cy, cw, 20, false, () -> minecraft.setScreen(new HudEditScreen()));
+                } else {
+                    write(g, "Join a world to move armor status.", cx, cy + 6, 0xFF8FA9BD);
+                }
             } else {
                 write(g, "Anti leak hides your coordinates.", cx, cy + 4, 0xFF8FA9BD);
                 write(g, "It does not hide the F3 screen.", cx, cy + 16, 0xFF8FA9BD);

@@ -5,6 +5,12 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.network.chat.Component;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
@@ -34,12 +40,21 @@ public class SnowClient implements ClientModInitializer {
                 "key.snowclient.zoom", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
+        // A button and the V key open the menu from the home screen.
+        ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {
+            if (!(screen instanceof TitleScreen)) return;
+            Screens.getButtons(screen).add(Button.builder(Component.literal("Snow menu"),
+                    b -> mc.setScreen(new MenuScreen(screen))).bounds(6, 6, 80, 20).build());
+            ScreenKeyboardEvents.afterKeyPress(screen).register((current, event) -> {
+                if (menuKey.matches(event)) mc.setScreen(new MenuScreen(current));
+            });
+        });
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("snowclient", "hud"), Hud::render);
     }
 
     private void tick(Minecraft mc) {
         while (menuKey.consumeClick()) {
-            if (mc.screen == null) mc.setScreen(new MenuScreen());
+            if (mc.screen == null) mc.setScreen(new MenuScreen(null));
         }
         zoom(mc);
         hold("No hurt shake", "saved.shake", mc.options.damageTiltStrength(), 0.0, Double::parseDouble);
