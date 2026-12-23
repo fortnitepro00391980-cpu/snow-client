@@ -35,6 +35,15 @@ public final class Theme {
     public static final String[] TINT_NAMES = {"Off", "Warm", "Cool", "Pink", "Mint", "Night"};
     private static final int[] TINTS = {0, 0x22FF9933, 0x223399FF, 0x22FF66CC, 0x2233FFAA, 0x55000022};
 
+    public static final String[] SKY_NAMES = {"Normal", "Sunset", "Starry night", "Aurora", "Galaxy", "Cotton candy", "Blood red"};
+    // Each sky is: top color, horizon color, star brightness out of 100.
+    private static final int[][] SKIES = {null,
+            {0x5A4A9C, 0xFF9A5A, 0}, {0x050A1E, 0x16264A, 90}, {0x062B2E, 0x2FD6A0, 60},
+            {0x1B0B3B, 0x6A3FB5, 100}, {0x8FB8FF, 0xFFB6E1, 0}, {0x2A0306, 0xB02020, 30}};
+
+    /** The picked sky, or null for the normal game sky. */
+    public static int[] sky() { return SKIES[Config.get("sky", SKIES.length)]; }
+
     private Theme() {}
 
     public static int crossSize() { return 3 + 2 * Config.get("crosshair.size", CROSS_SIZE_NAMES.length); }

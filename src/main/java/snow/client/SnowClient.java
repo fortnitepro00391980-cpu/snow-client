@@ -32,6 +32,7 @@ public class SnowClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Config.load();
+        Packs.register();
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath("snowclient", "main"));
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
@@ -45,6 +46,15 @@ public class SnowClient implements ClientModInitializer {
             if (!(screen instanceof TitleScreen)) return;
             Screens.getButtons(screen).add(Button.builder(Component.literal("Snow menu"),
                     b -> mc.setScreen(new MenuScreen(screen))).bounds(6, 6, 80, 20).build());
+            // Large clock in the top right corner.
+            ScreenEvents.afterRender(screen).register((current, g, mouseX, mouseY, delta) -> {
+                String time = Background.time();
+                g.pose().pushMatrix();
+                g.pose().translate(g.guiWidth() - 8f - mc.font.width(time) * 2, 8f);
+                g.pose().scale(2f, 2f);
+                g.drawString(mc.font, time, 0, 0, 0xFFFFFFFF, true);
+                g.pose().popMatrix();
+            });
             ScreenKeyboardEvents.afterKeyPress(screen).register((current, event) -> {
                 if (menuKey.matches(event)) mc.setScreen(new MenuScreen(current));
             });

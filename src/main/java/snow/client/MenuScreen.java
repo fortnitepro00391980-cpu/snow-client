@@ -14,7 +14,7 @@ import java.util.Map;
 public class MenuScreen extends Screen {
     private static final int W = 400;
     private static final int H = 250;
-    private static final String[] TABS = {"Visual", "HUD", "Utility", "Skins", "Users", "Custom", "Settings"};
+    private static final String[] TABS = {"Visual", "HUD", "Utility", "Skins", "Users", "Custom", "Packs", "Settings"};
     private static final String[][] MODULES = {
             {"Fullbright", "Zoom", "Stretched res", "Invisible armor",
                     "Custom crosshair", "No hurt shake", "No view bobbing"},
@@ -106,7 +106,7 @@ public class MenuScreen extends Screen {
         int cy = y + 28;
         int cw = W - 106;
         write(g, TABS[tab], cx, y + 11, Theme.accent());
-        write(g, "V or Esc to close", x + W - 100, y + 11, 0xFF8FA9BD);
+        write(g, Background.time(), x + W - 56, y + 11, 0xFFEAF6FF);
         if (tab < MODULES.length) {
             int col = (cw - 6) / 3;
             for (int i = 0; i < MODULES[tab].length; i++) {
@@ -124,7 +124,8 @@ public class MenuScreen extends Screen {
             cy += (MODULES[tab].length + 2) / 3 * 47;
             if (tab == 0) {
                 setting(g, "Stretch", "stretch", Theme.STRETCH_NAMES, cx, cy, cw);
-                write(g, "Hold C to zoom", cx, cy + 27, 0xFF8FA9BD);
+                setting(g, "Sky", "sky", Theme.SKY_NAMES, cx, cy + 23, cw);
+                write(g, "Hold C to zoom", cx, cy + 50, 0xFF8FA9BD);
             } else if (tab == 1) {
                 if (minecraft.player != null) {
                     button(g, "Move armor status", cx, cy, cw, 20, false, () -> minecraft.setScreen(new HudEditScreen()));
@@ -139,6 +140,16 @@ public class MenuScreen extends Screen {
             skins(g, cx, cy, cw);
         } else if (TABS[tab].equals("Users")) {
             users(g, cx, cy, cw);
+        } else if (TABS[tab].equals("Packs")) {
+            write(g, "PvP packs: short swords and low fire.", cx, cy, 0xFFA9C1D4);
+            boolean none = true;
+            for (int i = 0; i < Packs.IDS.length; i++) {
+                String id = Packs.IDS[i];
+                boolean on = Packs.on(id);
+                none &= !on;
+                button(g, Packs.NAMES[i], cx, cy + 14 + i * 23, cw, 20, on, () -> Packs.select(id));
+            }
+            button(g, "No pack", cx, cy + 14 + 6 * 23, cw, 20, none, () -> Packs.select(""));
         } else if (TABS[tab].equals("Custom")) {
             setting(g, "Crosshair shape", "crosshair.shape", Theme.SHAPE_NAMES, cx, cy, cw);
             setting(g, "Crosshair color", "crosshair.color", Theme.ACCENT_NAMES, cx, cy + 23, cw);
