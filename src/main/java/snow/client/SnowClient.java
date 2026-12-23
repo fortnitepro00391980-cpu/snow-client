@@ -7,10 +7,13 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.OptionInstance;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import org.lwjgl.glfw.GLFW;
+
+import java.util.function.Function;
 
 public class SnowClient implements ClientModInitializer {
     public static KeyMapping menuKey;
@@ -39,9 +42,23 @@ public class SnowClient implements ClientModInitializer {
             if (mc.screen == null) mc.setScreen(new MenuScreen());
         }
         zoom(mc);
+        hold("No hurt shake", "saved.shake", mc.options.damageTiltStrength(), 0.0, Double::parseDouble);
+        hold("No view bobbing", "saved.bob", mc.options.bobView(), false, Boolean::parseBoolean);
         if (mc.player == null) return;
         fullbright(mc);
         sprint(mc);
+    }
+
+    /** While a module is on, keeps a game option at a value, then puts your old one back. */
+    private <T> void hold(String module, String key, OptionInstance<T> option, T value, Function<String, T> parse) {
+        String saved = Config.text(key);
+        if (Config.on(module) && saved.isEmpty()) {
+            Config.set(key, String.valueOf(option.get()));
+            option.set(value);
+        } else if (!Config.on(module) && !saved.isEmpty()) {
+            option.set(parse.apply(saved));
+            Config.set(key, "");
+        }
     }
 
     /** Hold the zoom key to lower the field of view, then put it back. */

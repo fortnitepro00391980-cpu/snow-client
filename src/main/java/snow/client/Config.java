@@ -76,7 +76,7 @@ public final class Config {
     public static void reset() {
         DATA.stringPropertyNames().stream()
                 .filter(k -> !k.startsWith("module.") && !k.startsWith("skin.") && !k.startsWith("user.")
-                        && !k.startsWith("hud."))
+                        && !k.startsWith("hud.") && !k.startsWith("saved."))
                 .forEach(DATA::remove);
         save();
     }

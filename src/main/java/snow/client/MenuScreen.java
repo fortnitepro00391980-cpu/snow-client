@@ -8,16 +8,32 @@ import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /** The launcher that opens with V. */
 public class MenuScreen extends Screen {
-    private static final int W = 340;
-    private static final int H = 230;
-    private static final String[] TABS = {"Visual", "HUD", "Utility", "Skins", "Users", "Settings"};
+    private static final int W = 400;
+    private static final int H = 250;
+    private static final String[] TABS = {"Visual", "HUD", "Utility", "Skins", "Users", "Custom", "Settings"};
     private static final String[][] MODULES = {
-            {"Fullbright", "Zoom", "Stretched res"},
-            {"FPS", "Fake 3x FPS", "Coordinates", "Keystrokes", "Armor status"},
+            {"Fullbright", "Zoom", "Stretched res", "Invisible armor",
+                    "Custom crosshair", "No hurt shake", "No view bobbing"},
+            {"FPS", "FPS booster", "Coordinates", "Keystrokes", "Armor status", "Ping",
+                    "CPS", "Speed", "Clock", "Day counter", "Memory", "Session time"},
             {"Toggle sprint", "Totem counter", "Name logo", "Anti leak"}};
+    private static final Map<String, String> ABOUT = Map.ofEntries(
+            Map.entry("Fullbright", "See in dark"), Map.entry("Zoom", "Hold C"),
+            Map.entry("Stretched res", "Wide look"), Map.entry("Invisible armor", "Only for you"),
+            Map.entry("Custom crosshair", "Your shape"), Map.entry("No hurt shake", "Steady view"),
+            Map.entry("No view bobbing", "Steady walk"), Map.entry("FPS", "Frame rate"),
+            Map.entry("FPS booster", "Number only"), Map.entry("Coordinates", "Your position"),
+            Map.entry("Keystrokes", "WASD + mouse"), Map.entry("Armor status", "Durability"),
+            Map.entry("Ping", "Server delay"), Map.entry("CPS", "Click speed"),
+            Map.entry("Speed", "Blocks/sec"), Map.entry("Clock", "Real time"),
+            Map.entry("Day counter", "World day"), Map.entry("Memory", "RAM in use"),
+            Map.entry("Session time", "Time played"), Map.entry("Toggle sprint", "Auto sprint"),
+            Map.entry("Totem counter", "Totems left"), Map.entry("Name logo", "Snowman tag"),
+            Map.entry("Anti leak", "Hide XYZ"));
     private static int tab;
     private static int skinPage;
     private static int userPage;
@@ -58,28 +74,41 @@ public class MenuScreen extends Screen {
         g.pose().scale(s, s);
 
         Theme.box(g, x, y, W, H, Theme.back());
-        g.drawString(font, Theme.logo(), x + 10, y + 10, 0xFFFFFFFF, false);
-        write(g, "SNOW CLIENT", x + 22, y + 10, Theme.accent());
-        write(g, "V or Esc to close", x + W - 110, y + 10, 0xFF8FA9BD);
+        g.fill(x, y + 2, x + 92, y + H - 2, 0x44000000);
+
+        // Snowman logo at double size.
+        g.pose().pushMatrix();
+        g.pose().translate(x + 8f, y + 7f);
+        g.pose().scale(2f, 2f);
+        g.drawString(font, Theme.logo(), 0, 0, 0xFFFFFFFF, false);
+        g.pose().popMatrix();
+        write(g, "Snow", x + 36, y + 13, Theme.accent());
 
         for (int i = 0; i < TABS.length; i++) {
             int index = i;
-            button(g, TABS[i], x + 8, y + 30 + i * 24, 80, 20, tab == i, () -> tab = index);
+            button(g, TABS[i], x + 6, y + 34 + i * 24, 80, 20, tab == i, () -> tab = index);
         }
 
         int cx = x + 98;
-        int cy = y + 30;
+        int cy = y + 28;
         int cw = W - 106;
+        write(g, TABS[tab], cx, y + 11, Theme.accent());
+        write(g, "V or Esc to close", x + W - 100, y + 11, 0xFF8FA9BD);
         if (tab < MODULES.length) {
-            for (String name : MODULES[tab]) {
-                Theme.box(g, cx, cy, cw, 22, 0xFF10161F);
-                write(g, name, cx + 8, cy + 7, Theme.text());
+            int col = (cw - 6) / 3;
+            for (int i = 0; i < MODULES[tab].length; i++) {
+                String name = MODULES[tab][i];
+                int mx = cx + (i % 3) * (col + 3);
+                int my = cy + (i / 3) * 47;
                 boolean on = Config.on(name);
-                Theme.box(g, cx + cw - 32, cy + 5, 24, 12, on ? Theme.accent() : 0xFF2A3542);
-                Theme.box(g, cx + cw - (on ? 18 : 30), cy + 7, 8, 8, on ? 0xFF04121C : 0xFFEAF6FF);
-                buttons.add(new Button(cx, cy, cw, 22, () -> Config.toggle(name)));
-                cy += 25;
+                Theme.box(g, mx, my, col, 44, on ? 0xFF1B3A55 : 0xFF132233);
+                if (on) g.fill(mx + 2, my + 42, mx + col - 2, my + 44, Theme.accent());
+                write(g, name, mx + 4, my + 5, Theme.text());
+                write(g, ABOUT.getOrDefault(name, ""), mx + 4, my + 18, 0xFFA9C1D4);
+                write(g, on ? "On" : "Off", mx + 4, my + 31, on ? Theme.accent() : 0xFF8FA6BA);
+                buttons.add(new Button(mx, my, col, 44, () -> Config.toggle(name)));
             }
+            cy += (MODULES[tab].length + 2) / 3 * 47;
             if (tab == 0) {
                 setting(g, "Stretch", "stretch", Theme.STRETCH_NAMES, cx, cy, cw);
                 write(g, "Hold C to zoom", cx, cy + 27, 0xFF8FA9BD);
@@ -93,6 +122,14 @@ public class MenuScreen extends Screen {
             skins(g, cx, cy, cw);
         } else if (TABS[tab].equals("Users")) {
             users(g, cx, cy, cw);
+        } else if (TABS[tab].equals("Custom")) {
+            setting(g, "Crosshair shape", "crosshair.shape", Theme.SHAPE_NAMES, cx, cy, cw);
+            setting(g, "Crosshair color", "crosshair.color", Theme.ACCENT_NAMES, cx, cy + 23, cw);
+            setting(g, "Crosshair size", "crosshair.size", Theme.CROSS_SIZE_NAMES, cx, cy + 46, cw);
+            setting(g, "HUD text color", "hudtext.color", Theme.HUD_COLOR_NAMES, cx, cy + 69, cw);
+            setting(g, "HUD text size", "hudtext.size", Theme.HUD_SIZE_NAMES, cx, cy + 92, cw);
+            setting(g, "HUD background", "hudtext.back", Theme.HUD_BACK_NAMES, cx, cy + 115, cw);
+            setting(g, "Screen tint", "tint", Theme.TINT_NAMES, cx, cy + 138, cw);
         } else {
             setting(g, "Accent color", "accent", Theme.ACCENT_NAMES, cx, cy, cw);
             setting(g, "Background", "background", Theme.BACK_NAMES, cx, cy + 23, cw);
@@ -160,7 +197,7 @@ public class MenuScreen extends Screen {
     }
 
     private void button(GuiGraphics g, String text, int x, int y, int w, int h, boolean selected, Runnable action) {
-        Theme.box(g, x, y, w, h, selected ? Theme.accent() : 0xFF10161F);
+        Theme.box(g, x, y, w, h, selected ? Theme.accent() : 0xFF132233);
         write(g, text, x + 8, y + 6, selected ? 0xFF04121C : Theme.text());
         buttons.add(new Button(x, y, w, h, action));
     }

@@ -1,1 +1,1 @@
-{"providers": [{"type": "bitmap", "file": "snowclient:font/logo.png", "height": 8, "ascent": 7, "chars": ["\ue000"]}]}
+{"providers": [{"type": "bitmap", "file": "snowclient:font/logo.png", "height": 10, "ascent": 8, "chars": ["\ue000"]}]}
