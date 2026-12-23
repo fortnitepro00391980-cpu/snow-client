@@ -13,13 +13,14 @@ import java.util.List;
 public class MenuScreen extends Screen {
     private static final int W = 340;
     private static final int H = 230;
-    private static final String[] TABS = {"Visual", "HUD", "Utility", "Skins", "Settings"};
+    private static final String[] TABS = {"Visual", "HUD", "Utility", "Skins", "Users", "Settings"};
     private static final String[][] MODULES = {
-            {"Fullbright", "Zoom"},
-            {"FPS", "Coordinates", "Keystrokes", "Armor status"},
-            {"Toggle sprint", "Totem counter", "Name logo"}};
+            {"Fullbright", "Zoom", "Stretched res"},
+            {"FPS", "Fake 3x FPS", "Coordinates", "Keystrokes", "Armor status"},
+            {"Toggle sprint", "Totem counter", "Name logo", "Anti leak"}};
     private static int tab;
     private static int skinPage;
+    private static int userPage;
 
     /** One clickable thing: position, size and what it does. */
     private record Button(int x, int y, int w, int h, Runnable action) {}
@@ -79,9 +80,19 @@ public class MenuScreen extends Screen {
                 buttons.add(new Button(cx, cy, cw, 22, () -> Config.toggle(name)));
                 cy += 25;
             }
-            if (tab == 0) write(g, "Hold C to zoom", cx, cy + 4, 0xFF8FA9BD);
+            if (tab == 0) {
+                setting(g, "Stretch", "stretch", Theme.STRETCH_NAMES, cx, cy, cw);
+                write(g, "Hold C to zoom", cx, cy + 27, 0xFF8FA9BD);
+            } else if (tab == 1) {
+                button(g, "Move armor status", cx, cy, cw, 20, false, () -> minecraft.setScreen(new HudEditScreen()));
+            } else {
+                write(g, "Anti leak hides your coordinates.", cx, cy + 4, 0xFF8FA9BD);
+                write(g, "It does not hide the F3 screen.", cx, cy + 16, 0xFF8FA9BD);
+            }
         } else if (TABS[tab].equals("Skins")) {
             skins(g, cx, cy, cw);
+        } else if (TABS[tab].equals("Users")) {
+            users(g, cx, cy, cw);
         } else {
             setting(g, "Accent color", "accent", Theme.ACCENT_NAMES, cx, cy, cw);
             setting(g, "Background", "background", Theme.BACK_NAMES, cx, cy + 23, cw);
@@ -114,6 +125,33 @@ public class MenuScreen extends Screen {
         button(g, "Arms: " + (Skins.slim() ? "Slim" : "Wide"), x, bottom, w / 2 - 2, 20, false, Skins::toggleSlim);
         button(g, "Page " + (skinPage + 1) + "/" + pages, x + w / 2 + 2, bottom, w / 2 - 2, 20, false, () -> skinPage++);
         button(g, "Open skins folder", x, bottom + 23, w, 20, false, Skins::openFolder);
+    }
+
+    /** Players on this server. Click one to mark them as a Snow Client friend. */
+    private void users(GuiGraphics g, int x, int y, int w) {
+        write(g, "Click your Snow Client friends.", x, y, 0xFF8FA9BD);
+        y += 14;
+        List<String> names = new ArrayList<>();
+        if (minecraft.getConnection() != null && minecraft.player != null) {
+            String me = minecraft.player.getGameProfile().name();
+            for (var info : minecraft.getConnection().getOnlinePlayers()) {
+                String name = info.getProfile().name();
+                if (!name.equals(me)) names.add(name);
+            }
+        }
+        names.sort((a, b) -> Users.marked(a) != Users.marked(b)
+                ? (Users.marked(a) ? -1 : 1) : a.compareToIgnoreCase(b));
+        int pages = Math.max(1, (names.size() + 4) / 5);
+        userPage %= pages;
+        for (int i = userPage * 5; i < Math.min(names.size(), userPage * 5 + 5); i++) {
+            String name = names.get(i);
+            boolean marked = Users.marked(name);
+            button(g, name, x, y, w, 20, marked, () -> Users.toggle(name));
+            if (marked) g.drawString(font, Theme.logo(), x + w - 16, y + 6, 0xFFFFFFFF, false);
+            y += 23;
+        }
+        if (names.isEmpty()) write(g, "No other players here.", x, y + 4, Theme.text());
+        button(g, "Page " + (userPage + 1) + "/" + pages, x, top() + H - 26, w, 20, false, () -> userPage++);
     }
 
     private void setting(GuiGraphics g, String title, String key, String[] names, int x, int y, int w) {

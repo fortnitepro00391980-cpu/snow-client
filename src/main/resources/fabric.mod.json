@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "snowclient",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": "Snow Client",
   "description": "Visual, HUD and utility menu. Press V in game.",
   "environment": "client",

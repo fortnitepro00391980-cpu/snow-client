@@ -51,6 +51,14 @@ public final class Config {
         }
     }
 
+    public static int number(String key, int fallback) {
+        try {
+            return Integer.parseInt(DATA.getProperty(key, Integer.toString(fallback)));
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
+    }
+
     public static void next(String key, int max) {
         DATA.setProperty(key, Integer.toString((get(key, max) + 1) % max));
         save();
@@ -67,7 +75,8 @@ public final class Config {
 
     public static void reset() {
         DATA.stringPropertyNames().stream()
-                .filter(k -> !k.startsWith("module.") && !k.startsWith("skin."))
+                .filter(k -> !k.startsWith("module.") && !k.startsWith("skin.") && !k.startsWith("user.")
+                        && !k.startsWith("hud."))
                 .forEach(DATA::remove);
         save();
     }

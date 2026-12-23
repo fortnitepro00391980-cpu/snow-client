@@ -20,8 +20,10 @@ public final class Hud {
         if (mc.player == null || mc.options.hideGui) return;
 
         int y = 4;
-        if (Config.on("FPS")) y = line(g, mc, "FPS: " + mc.getFps(), y);
-        if (Config.on("Coordinates")) {
+        if (Config.on("FPS")) y = line(g, mc, "FPS: " + mc.getFps() * (Config.on("Fake 3x FPS") ? 3 : 1), y);
+        if (Config.on("Coordinates") && Config.on("Anti leak")) {
+            y = line(g, mc, "XYZ: hidden", y);
+        } else if (Config.on("Coordinates")) {
             y = line(g, mc, "XYZ: " + mc.player.getBlockX() + " " + mc.player.getBlockY() + " "
                     + mc.player.getBlockZ() + "  " + mc.player.getDirection().getName(), y);
         }
@@ -33,17 +35,8 @@ public final class Hud {
             }
             y = line(g, mc, "Totems: " + totems, y);
         }
-        if (Config.on("Armor status")) {
-            for (EquipmentSlot slot : ARMOR) {
-                ItemStack stack = mc.player.getItemBySlot(slot);
-                if (stack.isEmpty()) continue;
-                g.renderItem(stack, 4, y);
-                if (stack.isDamageableItem()) {
-                    int left = stack.getMaxDamage() - stack.getDamageValue();
-                    g.drawString(mc.font, Theme.label(Integer.toString(left)), 24, y + 4, Theme.text(), true);
-                }
-                y += 18;
-            }
+        if (Config.on("Armor status") && !(mc.screen instanceof HudEditScreen)) {
+            armor(g, mc, armorX(g), armorY(g), false);
         }
         if (Config.on("Keystrokes")) {
             int x = g.guiWidth() - 68;
@@ -54,6 +47,34 @@ public final class Hud {
             key(g, mc, "LMB", mc.options.keyAttack, x, 48, 31);
             key(g, mc, "RMB", mc.options.keyUse, x + 33, 48, 31);
             key(g, mc, "SPACE", mc.options.keyJump, x, 70, 64);
+        }
+    }
+
+    public static final int ARMOR_W = 44;
+    public static final int ARMOR_H = 72;
+
+    public static int armorX(GuiGraphics g) {
+        return Math.max(0, Math.min(Config.number("hud.armor.x", 4), g.guiWidth() - ARMOR_W));
+    }
+
+    public static int armorY(GuiGraphics g) {
+        return Math.max(0, Math.min(Config.number("hud.armor.y", 60), g.guiHeight() - ARMOR_H));
+    }
+
+    /** Draws the armor column. With preview on, empty slots show a sample item. */
+    public static void armor(GuiGraphics g, Minecraft mc, int x, int y, boolean preview) {
+        ItemStack[] samples = {new ItemStack(Items.DIAMOND_HELMET), new ItemStack(Items.DIAMOND_CHESTPLATE),
+                new ItemStack(Items.DIAMOND_LEGGINGS), new ItemStack(Items.DIAMOND_BOOTS)};
+        for (int i = 0; i < ARMOR.length; i++) {
+            ItemStack stack = mc.player.getItemBySlot(ARMOR[i]);
+            if (stack.isEmpty() && preview) stack = samples[i];
+            if (stack.isEmpty()) continue;
+            g.renderItem(stack, x, y);
+            if (stack.isDamageableItem()) {
+                int left = stack.getMaxDamage() - stack.getDamageValue();
+                g.drawString(mc.font, Theme.label(Integer.toString(left)), x + 20, y + 4, Theme.text(), true);
+            }
+            y += 18;
         }
     }
 

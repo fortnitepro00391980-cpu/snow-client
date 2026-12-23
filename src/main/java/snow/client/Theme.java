@@ -22,7 +22,13 @@ public final class Theme {
     public static final String[] OPACITY_NAMES = {"100%", "85%", "70%"};
     private static final int[] ALPHAS = {0xFF, 0xD9, 0xB3};
 
+    public static final String[] STRETCH_NAMES = {"4:3", "5:4", "16:10"};
+    private static final float[] STRETCHES = {4f / 3f, 5f / 4f, 16f / 10f};
+
     private Theme() {}
+
+    /** The screen shape being imitated, as width divided by height. */
+    public static float stretchAspect() { return STRETCHES[Config.get("stretch", STRETCHES.length)]; }
 
     public static int accent() { return 0xFF000000 | ACCENTS[Config.get("accent", ACCENTS.length)]; }
     public static int text() { return 0xFF000000 | TEXTS[Config.get("text", TEXTS.length)]; }
