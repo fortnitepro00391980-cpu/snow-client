@@ -27,12 +27,17 @@ public class SnowClient implements ClientModInitializer {
 
     private MobEffectInstance light;
     private Integer fovBeforeZoom;
+    private static boolean zooming;
+
+    public static boolean zooming() { return zooming; }
     private boolean sprinting;
 
     @Override
     public void onInitializeClient() {
         Config.load();
         Packs.register();
+        Trails.register();
+        NowPlaying.register();
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath("snowclient", "main"));
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
@@ -67,6 +72,7 @@ public class SnowClient implements ClientModInitializer {
             if (mc.screen == null) mc.setScreen(new MenuScreen(null));
         }
         zoom(mc);
+        zooming = fovBeforeZoom != null;
         hold("No hurt shake", "saved.shake", mc.options.damageTiltStrength(), 0.0, Double::parseDouble);
         hold("No view bobbing", "saved.bob", mc.options.bobView(), false, Boolean::parseBoolean);
         if (mc.player == null) return;

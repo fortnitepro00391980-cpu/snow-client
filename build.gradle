@@ -2,7 +2,7 @@ plugins {
     id 'fabric-loom' version '1.14.10'
 }
 
-version = '1.7.0'
+version = '3.3.0'
 group = 'snow.client'
 
 dependencies {

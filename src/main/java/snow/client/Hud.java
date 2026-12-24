@@ -89,6 +89,9 @@ public final class Hud {
             long s = (System.currentTimeMillis() - STARTED) / 1000;
             y = line(g, mc, String.format("Session: %d:%02d:%02d", s / 3600, s / 60 % 60, s % 60), y);
         }
+        if (Config.on("Now playing") && !NowPlaying.title().isEmpty()) {
+            y = line(g, mc, "Now playing: " + NowPlaying.title(), y);
+        }
         if (Config.on("Armor status") && !(mc.screen instanceof HudEditScreen)) {
             armor(g, mc, armorX(g), armorY(g), false);
         }

@@ -22,8 +22,6 @@ public final class Theme {
     public static final String[] OPACITY_NAMES = {"100%", "85%", "70%"};
     private static final int[] ALPHAS = {0xFF, 0xD9, 0xB3};
 
-    public static final String[] STRETCH_NAMES = {"4:3", "5:4", "16:10"};
-    private static final float[] STRETCHES = {4f / 3f, 5f / 4f, 16f / 10f};
 
     public static final String[] SHAPE_NAMES = {"Plus", "Dot", "Square", "X"};
     public static final String[] CROSS_SIZE_NAMES = {"Small", "Medium", "Large"};
@@ -61,7 +59,18 @@ public final class Theme {
     }
 
     /** The screen shape being imitated, as width divided by height. */
-    public static float stretchAspect() { return STRETCHES[Config.get("stretch", STRETCHES.length)]; }
+    public static float stretchAspect() { return stretchPercent() / 100f; }
+
+    /** The slider value: screen width divided by height, times 100. */
+    public static int stretchPercent() {
+        return Math.max(STRETCH_MIN, Math.min(STRETCH_MAX, Config.number("stretchPct", 133)));
+    }
+
+    public static final int STRETCH_MIN = 100;
+    public static final int STRETCH_MAX = 240;
+
+    /** The static FOV slider value, from 30 to 180. */
+    public static int fov() { return Math.max(30, Math.min(180, Config.number("staticFov", 90))); }
 
     public static int accent() { return 0xFF000000 | ACCENTS[Config.get("accent", ACCENTS.length)]; }
     public static int text() { return 0xFF000000 | TEXTS[Config.get("text", TEXTS.length)]; }
@@ -90,5 +99,15 @@ public final class Theme {
         g.fill(x, y + 2, x + w, y + h - 2, color);
         g.fill(x + 1, y + h - 2, x + w - 1, y + h - 1, color);
         g.fill(x + 2, y + h - 1, x + w - 2, y + h, color);
+    }
+
+    /** A box with curved ends for the menu. The Square corners setting still applies. */
+    public static void oval(GuiGraphics g, int x, int y, int w, int h, int color, int radius) {
+        int r = Config.get("corners", CORNER_NAMES.length) == 1 ? 0 : Math.min(radius, Math.min(w, h) / 2);
+        if (r == 0) {
+            g.fill(x, y, x + w, y + h, color);
+        } else {
+            Smooth.box(g, x, y, w, h, color, r);
+        }
     }
 }
